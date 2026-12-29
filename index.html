@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn tập Hóa học 12 – Học kì I</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="light">
+  <div class="page-wrap">
+    <!-- ==================== CARD 1: HEADER & MODE TABS ==================== -->
+    <header class="card header-card">
+      <div class="header-top">
+        <div class="header-title-wrap">
+          <div class="title-row">
+            <h1>Ôn tập Hóa học 12 – Học kì I</h1>
+            <span class="badge tint-primary">Chủ đề 1 – 5</span>
+          </div>
+          <p class="subtitle">
+            72 câu Trắc nghiệm + 16 câu Đúng/Sai (64 ý) + 24 câu Trả lời ngắn bám sát Đề cương 2026–2027
+          </p>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="btn-util" id="themeToggleBtn" title="Chuyển chế độ Sáng / Tối">
+            <span id="themeToggleIcon">🌙</span>
+            <span id="themeToggleText">Tối</span>
+          </button>
+          <button type="button" class="btn-util tint-warning" id="openRefBtn" title="Tra cứu Nguyên tử khối &amp; Thế điện cực chuẩn E°">
+            <span>⚗️</span>
+            <span>Bảng NTK &amp; E°</span>
+          </button>
+          <button type="button" class="btn-util" id="resetProgressBtn" title="Đặt lại toàn bộ tiến độ ôn luyện">
+            Đặt lại
+          </button>
+        </div>
+      </div>
+
+      <div class="header-bottom">
+        <nav class="mode-tabs" aria-label="Chế độ học">
+          <button type="button" class="pill pill-active" data-tab="practice">Ôn luyện từng câu</button>
+          <button type="button" class="pill pill-idle" data-tab="exam">Thi thử bấm giờ</button>
+          <button type="button" class="pill pill-idle" data-tab="stats">Thống kê theo chủ đề</button>
+        </nav>
+
+        <div class="header-stats" id="headerStats">
+          <span>Đã làm: <strong id="statDoneText">0/112</strong></span>
+          <span>Đúng: <strong class="text-success" id="statCorrectText">0</strong> <span class="muted" id="statPctText">(0%)</span></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== TAB 1: ÔN LUYỆN TỪNG CÂU ==================== -->
+    <div id="view-practice" class="stack">
+      <!-- Card 2: Filters, Controls & Inline Question Palette -->
+      <section class="card filter-card">
+        <!-- Row 1: Type & Status Filter Pills -->
+        <div class="pill-row" id="typeFilterRow">
+          <button type="button" class="pill pill-active" data-type="all">Tất cả (<span id="cntAll">112</span>)</button>
+          <button type="button" class="pill pill-idle" data-type="1">Trắc nghiệm (<span id="cntP1">72</span>)</button>
+          <button type="button" class="pill pill-idle" data-type="2">Đúng/Sai (<span id="cntP2">16</span>)</button>
+          <button type="button" class="pill pill-idle" data-type="3">Trả lời ngắn (<span id="cntP3">24</span>)</button>
+          <button type="button" class="pill pill-idle" data-type="wrong">Sai (<span id="cntWrong">0</span>)</button>
+          <button type="button" class="pill pill-idle" data-type="star">★ (<span id="cntStar">0</span>)</button>
+        </div>
+
+        <!-- Row 2: Topic Pills (Horizontally scrollable on mobile) -->
+        <div class="pill-row scroll-row" id="topicFilterRow"></div>
+
+        <!-- Row 3: Shuffle, Inline Palette Toggle & Search -->
+        <div class="controls-row">
+          <div class="controls-left">
+            <label class="check-label">
+              <input type="checkbox" id="shuffleQuestionsChk" />
+              <span>Trộn thứ tự câu</span>
+            </label>
+            <label class="check-label">
+              <input type="checkbox" id="shuffleOptionsChk" />
+              <span>Trộn đáp án A/B/C/D</span>
+            </label>
+            <button type="button" class="btn-soft" id="togglePaletteBtn">
+              <span>Bảng câu hỏi (<span id="paletteCountText">112</span>)</span>
+            </button>
+          </div>
+
+          <div class="search-wrap">
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="Tìm từ khóa (vd: glucose, ester, pin...)"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <!-- Inline Expandable Question Palette -->
+        <div class="palette-panel hidden" id="practicePalettePanel">
+          <div class="palette-head">
+            <span class="palette-title">Chọn nhanh câu hỏi</span>
+            <div class="palette-legend">
+              <span><i class="swatch sw-ok"></i> Đúng</span>
+              <span><i class="swatch sw-partial"></i> Đúng 1 phần</span>
+              <span><i class="swatch sw-err"></i> Sai</span>
+              <span><i class="swatch sw-idle"></i> Chưa làm</span>
+              <span>★ Đánh dấu</span>
+            </div>
+          </div>
+          <div class="palette-grid" id="practicePaletteGrid"></div>
+        </div>
+      </section>
+
+      <!-- Card 3: Active Question Card -->
+      <article class="card question-card" id="practiceQuestionCard"></article>
+    </div>
+
+    <!-- ==================== TAB 2: THI THỬ BẤM GIỜ ==================== -->
+    <div id="view-exam" class="stack hidden">
+      <!-- Exam Setup Card -->
+      <section class="card setup-card" id="examSetupCard">
+        <div class="setup-head">
+          <h2>Tạo đề thi thử bấm giờ</h2>
+          <p class="subtitle">Chọn nhanh mẫu đề hoặc tùy chỉnh phạm vi kiến thức, thời gian và số câu hỏi.</p>
+        </div>
+
+        <div class="preset-row" id="examPresetRow">
+          <button type="button" class="preset-chip" data-preset="quick">⚡ Kiểm tra bài cũ · 15 phút (15 câu)</button>
+          <button type="button" class="preset-chip" data-preset="azota40">📋 Mẫu Azota · 40 phút (40 câu TN)</button>
+          <button type="button" class="preset-chip active" data-preset="hk1">🎯 Chuẩn Bộ GD · 45 phút (28 câu)</button>
+        </div>
+
+        <div class="setup-grid">
+          <div class="field">
+            <label for="examTopicSelect">Phạm vi kiến thức</label>
+            <select id="examTopicSelect" class="select-input">
+              <option value="all">Tất cả 5 chủ đề (Học kì I)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="examTimeSelect">Thời gian làm bài</label>
+            <select id="examTimeSelect" class="select-input">
+              <option value="15">15 phút</option>
+              <option value="30">30 phút</option>
+              <option value="40">40 phút</option>
+              <option value="45" selected>45 phút</option>
+              <option value="60">60 phút</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="examP1Count">Số câu Phần I – Trắc nghiệm (<span id="maxP1Hint">72</span> có sẵn)</label>
+            <input type="number" id="examP1Count" class="text-input" min="0" max="72" value="18" />
+          </div>
+
+          <div class="field">
+            <label for="examP2Count">Số câu Phần II – Đúng / Sai (<span id="maxP2Hint">16</span> có sẵn)</label>
+            <input type="number" id="examP2Count" class="text-input" min="0" max="16" value="4" />
+          </div>
+
+          <div class="field">
+            <label for="examP3Count">Số câu Phần III – Trả lời ngắn (<span id="maxP3Hint">24</span> có sẵn)</label>
+            <input type="number" id="examP3Count" class="text-input" min="0" max="24" value="6" />
+          </div>
+
+          <div class="field field-checks">
+            <label class="check-label">
+              <input type="checkbox" id="examShuffleOptChk" checked />
+              <span>Trộn thứ tự câu và đáp án A/B/C/D</span>
+            </label>
+            <span class="field-hint">Thang điểm 10 chuẩn Bộ GD (Phần II: 1 ý = 10%, 2 ý = 25%, 3 ý = 50%, 4 ý = 100%).</span>
+          </div>
+        </div>
+
+        <div class="setup-footer">
+          <div class="setup-summary" id="examSetupSummary">Tổng cộng: <strong>28 câu</strong> · 45 phút</div>
+          <button type="button" class="btn-primary" id="startExamBtn">Bắt đầu làm bài →</button>
+        </div>
+
+        <!-- Recent Exam History (Compact list inside Setup view if available) -->
+        <div class="recent-history hidden" id="recentExamHistory"></div>
+      </section>
+
+      <!-- Active Exam Control Card + Always-Visible Palette -->
+      <section class="card exam-control-card hidden" id="examControlCard">
+        <div class="exam-bar-top">
+          <div class="exam-bar-info">
+            <span class="timer-badge tint-primary" id="examTimerBadge">⏱ 45:00</span>
+            <span class="exam-progress-label" id="examAnsweredLabel">Đã chọn: <strong>0/28</strong> câu</span>
+          </div>
+          <div class="exam-bar-btns" id="examActionBtns">
+            <button type="button" class="btn-primary btn-sm" id="examSubmitBtn">Nộp bài</button>
+            <button type="button" class="btn-soft btn-sm" id="examExitBtn">Thoát</button>
+          </div>
+        </div>
+
+        <!-- Graded Summary Banner (Shown after submission) -->
+        <div class="exam-result-box tint-primary hidden" id="examResultBox"></div>
+
+        <!-- Always-visible inline palette -->
+        <div class="palette-panel palette-inline">
+          <div class="palette-head">
+            <span class="palette-title" id="examPaletteTitle">Danh sách câu hỏi trong đề</span>
+            <div class="palette-legend" id="examPaletteLegend">
+              <span><i class="swatch sw-primary"></i> Đã chọn</span>
+              <span><i class="swatch sw-idle"></i> Chưa chọn</span>
+            </div>
+          </div>
+          <div class="palette-grid" id="examPaletteGrid"></div>
+        </div>
+      </section>
+
+      <!-- Active Exam Single Question Card -->
+      <article class="card question-card hidden" id="examQuestionCard"></article>
+    </div>
+
+    <!-- ==================== TAB 3: THỐNG KÊ THEO CHỦ ĐỀ ==================== -->
+    <div id="view-stats" class="stack hidden">
+      <div class="kpi-grid" id="statsKpiGrid"></div>
+      <div class="topic-stats-grid" id="topicStatsGrid"></div>
+    </div>
+  </div>
+
+  <!-- Fixed Mobile Bottom Navigation Bar -->
+  <div class="mobile-bottom-bar hidden" id="mobileBottomBar">
+    <button type="button" class="btn-soft" id="mobilePrevBtn">← Trước</button>
+    <span class="mobile-pos-text" id="mobilePosText">1 / 112</span>
+    <button type="button" class="btn-primary" id="mobileNextBtn">Tiếp →</button>
+  </div>
+
+  <!-- ==================== MODAL: BẢNG NTK & E° ==================== -->
+  <div class="modal-backdrop hidden" id="refModal" role="dialog" aria-modal="true" aria-labelledby="refModalTitle">
+    <div class="modal-box modal-lg">
+      <div class="modal-head">
+        <div>
+          <h3 id="refModalTitle">Bảng tra cứu nhanh — Hóa học 12</h3>
+          <p class="subtitle">Nguyên tử khối, điều kiện chuẩn và thế điện cực chuẩn E° ở 25 °C</p>
+        </div>
+        <button type="button" class="btn-icon" data-close-modal="refModal" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="ref-block">
+          <h4>1. Nguyên tử khối &amp; Điều kiện chuẩn</h4>
+          <div class="ntk-grid" id="modalNtkGrid"></div>
+          <p class="ref-note" id="modalStdCond"></p>
+        </div>
+        <div class="ref-block">
+          <h4>2. Bảng thế điện cực chuẩn E° (V) ở 25 °C</h4>
+          <div class="table-wrap">
+            <table class="ref-table">
+              <thead>
+                <tr>
+                  <th>Cặp oxi hóa – khử</th>
+                  <th>E° (V)</th>
+                  <th>Ghi chú</th>
+                </tr>
+              </thead>
+              <tbody id="modalE0Body"></tbody>
+            </table>
+          </div>
+          <div class="formula-box tint-primary">
+            <strong>Công thức:</strong> E°<sub>pin</sub> = E°(cathode) − E°(anode) ·
+            Anode (−, E° nhỏ hơn): quá trình oxi hóa · Cathode (+, E° lớn hơn): quá trình khử.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: XÁC NHẬN (NỘP BÀI / ĐẶT LẠI) ==================== -->
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-box modal-sm">
+      <div class="modal-head">
+        <h3 id="confirmTitle">Xác nhận</h3>
+        <button type="button" class="btn-icon" data-close-modal="confirmModal" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" class="confirm-text"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn-soft" data-close-modal="confirmModal">Hủy</button>
+          <button type="button" class="btn-primary" id="confirmOkBtn">Xác nhận</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Data & App Scripts -->
+  <script src="data/curriculum.js"></script>
+  <script src="data/questions-part1.js"></script>
+  <script src="data/questions-part2-3.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
